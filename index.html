@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synergy Camp Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly team-store, confident and practical, a coach's equipment room
+   IDEA: the dugout equipment bag: a camp kit packed from a headcount, then a store shelf
+   PICTURE: the kit builder itself, live, in a black band with chalk lines and gold stitching
+   COLOUR and TYPE: logo black + tan gold, chalk white, clay red accent; Oswald (logo lettering) + Source Sans 3
+   LAYOUT: header, kit band, category rail + product grid, cart drawer, checkout dialog */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f3ee,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#151515,#f1ede6);
+ --mute:light-dark(#5e5a54,#aaa49b);--line:light-dark(#e2dcd2,#33302c);--gold:#c4a067;--gold2:light-dark(#8a6a35,#d8b77f);
+ --clay:#c2502d;--blk:#141414;--photo:light-dark(#efe9df,#262421)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--blk);color:#f4efe6;border-bottom:3px solid var(--gold)}
+.hd{display:flex;align-items:center;gap:14px;padding:8px max(5vw,16px);max-width:1340px;margin:0 auto;flex-wrap:wrap}
+.logo{height:46px;background:#fff;border-radius:6px;padding:2px 6px}
+.brand{font-family:Oswald,sans-serif;font-size:20px;letter-spacing:.02em;line-height:1.1}
+.brand small{display:block;font-family:"Source Sans 3",sans-serif;font-size:13px;color:#cfc6b8}
+.search{flex:1 1 220px;display:flex}
+.search input{width:100%;min-height:44px;border:0;border-radius:6px 0 0 6px;padding:0 12px;background:#fff;color:#151515}
+.search span{display:grid;place-items:center;background:var(--gold);border-radius:0 6px 6px 0;width:48px;color:#151515}
+.lang{display:flex;border:1px solid #57524b;border-radius:6px;overflow:hidden}
+.lang button{min-height:44px;min-width:46px;border:0;background:none;color:#f4efe6;font-weight:700}
+.lang button[aria-pressed=true]{background:var(--gold);color:#151515}
+.cartbtn{min-height:44px;border:0;border-radius:6px;background:var(--clay);color:#fff;font-weight:700;padding:0 14px;display:flex;gap:8px;align-items:center}
+.cartbtn b{background:#fff;color:var(--clay);border-radius:99px;min-width:24px;padding:0 6px;font-size:14px}
+/* kit band */
+.kit{background:var(--blk);color:#f4efe6;position:relative;overflow:hidden}
+.kit::before{content:"";position:absolute;inset:auto -10% -60% 40%;height:120%;border:2px solid rgba(255,255,255,.08);transform:rotate(45deg);pointer-events:none}
+.kit h1{font-size:clamp(32px,4.4vw,50px);color:#fff}
+.kit .lead{color:#d2cabd;max-width:62ch;margin:10px 0 22px}
+.kgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;position:relative}
+.panel{background:#1f1e1c;border:1px solid #3a3631;border-radius:10px;padding:18px}
+.panel h2{font-size:22px;color:var(--gold);margin-bottom:12px}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 170px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #3a3631}
+.fld label{font-weight:600}.fld small{display:block;color:#a9a195;font-weight:400;font-size:13px}
+.fld input,.fld select{min-height:44px;border-radius:6px;border:1px solid #57524b;background:#121212;color:#fff;padding:0 10px;width:100%;text-align:right}
+.fld select{text-align:left}
+.chk{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:15px;color:#d2cabd}.chk input{width:20px;height:20px;accent-color:var(--gold)}
+.kart{height:190px;margin:0 0 4px;border-radius:8px;background:radial-gradient(ellipse 60% 75% at 50% 40%,#3a352d,#1f1e1c 72%);padding:10px 12px 0}
+.kart svg{width:100%;height:100%;display:block;overflow:visible}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px;border-top:1px solid #3a3631;border-bottom:1px solid #3a3631}
+.big>div{padding:12px 0 12px 16px;border-left:1px solid #3a3631}.big>div:first-child{border-left:0;padding-left:0}
+.big .n{font-family:Oswald,sans-serif;font-size:clamp(28px,3.4vw,40px);color:#fff;line-height:1;white-space:nowrap}
+.big .l{color:#a9a195;font-size:14px;display:block;margin-top:4px}
+.kart.pop svg{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.94);opacity:.4}100%{transform:none;opacity:1}}
+@media(max-width:600px){.kart{height:150px}.big>div{padding-left:10px}}
+.klist{list-style:none;margin:0;padding:0;max-height:280px;overflow:auto}
+.klist li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid #2c2a27}
+.klist .q{font-family:Oswald,sans-serif;font-size:20px;color:var(--gold);text-align:right}
+.klist .sz{color:#a9a195;font-size:13px}
+.klist .p{white-space:nowrap;text-align:right;color:#e8e1d6}
+.kfoot{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.kfoot .tot{font-family:Oswald,sans-serif;font-size:28px;color:#fff;white-space:nowrap}
+.btn{min-height:44px;border:0;border-radius:6px;padding:0 18px;font-weight:700;background:var(--gold);color:#151515}
+.btn.alt{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:var(--clay);color:#fff}
+.note{font-size:13px;color:#a9a195;margin-top:12px}
+/* store */
+.shop{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px}
+.rail h2{font-size:22px;margin-bottom:10px}
+.cats{display:flex;flex-direction:column;gap:4px}
+.cats button{min-height:44px;text-align:left;border:0;border-radius:6px;background:none;color:var(--ink);padding:0 12px;font-weight:600}
+.cats button[aria-pressed=true]{background:var(--blk);color:#fff;box-shadow:inset 4px 0 0 var(--gold)}
+.sortrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sortrow h2{font-size:28px}
+.sortrow select{min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.pc:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.ph{background:var(--photo);aspect-ratio:5/4;display:block;border:0;padding:0;width:100%;cursor:pointer}
+.ph svg{width:100%;height:100%;display:block}
+.pb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pb h3{font-family:"Source Sans 3",sans-serif;font-size:17px;font-weight:700;line-height:1.25}
+.tag{font-size:13px;color:var(--mute)}
+.kittag{align-self:flex-start;font-size:13px;font-weight:700;color:var(--gold2);border:1px solid var(--gold);border-radius:99px;padding:0 8px}
+.price{font-family:Oswald,sans-serif;font-size:24px;margin-top:auto;white-space:nowrap}
+.pb .btn{width:100%}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
+/* drawer + dialogs */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);z-index:41;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:26px}
+.x{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:26px}
+.lines{flex:1;overflow:auto;padding:4px 18px}
+.ln{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.ln .th{background:var(--photo);border-radius:6px;aspect-ratio:1}
+.ln .th svg{width:100%;height:100%}
+.ln b{display:block;font-size:15px;line-height:1.25}.ln .tag{display:block}
+.qty{display:flex;align-items:center;gap:4px;margin-top:4px}
+.qty button{width:34px;height:34px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px}
+.qty input{width:58px;height:34px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ln .lp{text-align:right;white-space:nowrap;font-weight:700}
+.ln .rm{display:block;border:0;background:none;color:var(--clay);font-size:13px;padding:4px 0;min-height:32px}
+.df{padding:16px 18px;border-top:1px solid var(--line);display:grid;gap:10px}
+.df .row{display:flex;justify-content:space-between;font-family:Oswald,sans-serif;font-size:24px}
+dialog{border:0;border-radius:12px;padding:0;width:min(860px,94vw);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.dlg .ph{aspect-ratio:auto;height:100%;min-height:300px;cursor:default}
+.dlg .in{padding:22px;display:flex;flex-direction:column;gap:12px}
+.dlg h2{font-size:30px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{min-height:44px;min-width:52px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);font-weight:700;padding:0 10px}
+.opts button[aria-pressed=true]{background:var(--blk);color:#fff;border-color:var(--blk);box-shadow:0 0 0 2px var(--gold)}
+.lbl{font-weight:700;font-size:14px}
+.ck{padding:22px;display:grid;gap:16px}
+.ck fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ck legend{font-family:Oswald,sans-serif;font-size:18px;padding:0 6px}
+.ck label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.ck label.w{grid-column:1/-1}
+.ck input{min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--bg);color:var(--ink)}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13px;max-height:46vh;overflow:auto}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--blk);color:#fff;border:1px solid var(--gold);padding:10px 18px;border-radius:8px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer{background:var(--blk);color:#cfc6b8;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:900px){.kgrid,.shop{grid-template-columns:minmax(0,1fr)}.cats{flex-direction:row;flex-wrap:wrap}.dlg{grid-template-columns:minmax(0,1fr)}.dlg .ph{min-height:220px}}
+@media(max-width:600px){.brand small{display:none}.ck fieldset{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.price{font-size:20px}.fld{grid-template-columns:minmax(0,1fr) 92px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <img class="logo" src="logo.png" alt="Synergy Sports Camps">
+  <div class="brand"><span data-t="storeName">Camp Store</span><small data-t="storeSub">Synergy Missions · 2027 camp supplies</small></div>
+  <label class="search"><input id="q" type="search" data-ph="search" placeholder="Search supplies"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#151515" stroke-width="2.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span></label>
+  <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="de">DE</button></div>
+  <button class="cartbtn" id="openCart"><span data-t="cart">Cart</span> <b id="cartCount">0</b></button>
+</div></header>
+
+<section class="kit band"><div class="wrap">
+  <h1 data-t="kitTitle">Build your baseball camp kit</h1>
+  <p class="lead" data-t="kitLead">Tell us how many children and youth you expect. We pack jerseys, caps, cheer gear and leader shirts in the right sizes, and you can adjust every line in the cart.</p>
+  <div class="kgrid">
+    <div class="panel">
+      <h2 data-t="headcount">Expected headcount</h2>
+      <div class="fld"><label for="kKids"><span data-t="kids">Children</span><small data-t="kidsSub">ages 6–12 · youth sizes</small></label><input id="kKids" type="number" min="0" max="999" value="40"></div>
+      <div class="fld"><label for="kTeens"><span data-t="teens">Youth</span><small data-t="teensSub">ages 13–18 · adult sizes</small></label><input id="kTeens" type="number" min="0" max="999" value="15"></div>
+      <div class="fld"><label for="kCheer"><span data-t="cheerPct">Cheer participants</span><small data-t="cheerSub">% of campers in the cheer station</small></label><input id="kCheer" type="number" min="0" max="100" value="25"></div>
+      <div class="fld"><label for="kLead"><span data-t="leaders">Station leaders</span><small data-t="leadSub">US team + German helpers (blank = 1 per 8)</small></label><input id="kLead" type="number" min="0" max="200" placeholder="auto"></div>
+      <div class="fld"><label for="kTeam"><span data-t="team">Jersey team</span><small data-t="teamSub">replica jerseys and caps</small></label><select id="kTeam"></select></div>
+      <label class="chk"><input id="kBuf" type="checkbox" checked> <span data-t="buffer">Add 10% extra jerseys for walk-ins</span></label>
+      <label class="chk"><input id="kMerch" type="checkbox" checked> <span data-t="merch">Include pins and challenge coins</span></label>
+    </div>
+    <div class="panel">
+      <h2 data-t="yourKit">Your kit</h2>
+      <div class="kart" id="kArt" aria-hidden="true"></div>
+      <div class="big">
+        <div><span class="n" id="kCampers">0</span><span class="l" data-t="campers">campers</span></div>
+        <div><span class="n" id="kItems">0</span><span class="l" data-t="items">items</span></div>
+        <div><span class="n" id="kPer">$0</span><span class="l" data-t="perCamper">per camper</span></div>
+      </div>
+      <ul class="klist" id="kList"></ul>
+      <div class="kfoot"><span class="tot" id="kTotal">$0</span><button class="btn" id="addKit" data-t="addKit">Add kit to cart</button></div>
+      <p class="note" data-t="kitNote">Size mix is an estimate (children: 20% S, 35% M, 30% L, 15% XL; youth: 30% S, 40% M, 20% L, 10% XL).</p>
+    </div>
+  </div>
+</div></section>
+
+<main class="band"><div class="wrap shop">
+  <aside class="rail"><h2 data-t="cats">Categories</h2><div class="cats" id="cats"></div></aside>
+  <section>
+    <div class="sortrow"><h2 id="catTitle">All supplies</h2>
+      <select id="sort" aria-label="Sort"><option value="feat" data-t="sFeat">Featured</option><option value="lo" data-t="sLo">Price: low to high</option><option value="hi" data-t="sHi">Price: high to low</option></select></div>
+    <div class="grid" id="grid"></div>
+    <p class="tag" style="margin-top:16px" data-t="sample">Product pictures are sample illustrations. Prices from the 2027 order form, in US dollars.</p>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap"><span data-t="foot">Synergy Missions · Bible-based sports camps with German churches</span><span data-t="foot2">Questions? Contact your Synergy camp coordinator.</span></div></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="dh"><h2 data-t="yourCart">Your cart</h2><button class="x" id="closeCart" aria-label="Close">&times;</button></div>
+  <div class="lines" id="lines"></div>
+  <div class="df"><div class="row"><span data-t="subtotal">Subtotal</span><span id="sub">$0</span></div>
+    <button class="btn red" id="toCheckout" data-t="checkout">Proceed to order</button>
+    <button class="btn alt" id="clearCart" data-t="clear">Empty cart</button></div>
+</aside>
+
+<dialog id="pd"></dialog>
+<dialog id="co"></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const T={
+en:{storeName:"Camp Store",storeSub:"Synergy Missions · 2027 camp supplies",search:"Search supplies",cart:"Cart",kitTitle:"Build your baseball camp kit",
+kitLead:"Tell us how many children and youth you expect. We pack jerseys, caps, cheer gear and leader shirts in the right sizes, and you can adjust every line in the cart.",
+headcount:"Expected headcount",kids:"Children",kidsSub:"ages 6–12 · youth sizes",teens:"Youth",teensSub:"ages 13–18 · adult sizes",cheerPct:"Cheer participants",cheerSub:"% of campers in the cheer station",
+leaders:"Station leaders",leadSub:"US team + German helpers (blank = 1 per 8)",team:"Jersey team",teamSub:"replica jerseys and caps",buffer:"Add 10% extra jerseys for walk-ins",merch:"Include pins and challenge coins",
+yourKit:"Your kit",campers:"campers",items:"items",perCamper:"per camper",addKit:"Add kit to cart",
+kitNote:"Size mix is an estimate (children: 20% S, 35% M, 30% L, 15% XL; youth: 30% S, 40% M, 20% L, 10% XL).",
+cats:"Categories",sFeat:"Featured",sLo:"Price: low to high",sHi:"Price: high to low",sample:"Product pictures are sample illustrations. Prices from the 2027 order form, in US dollars.",
+foot:"Synergy Missions · Bible-based sports camps with German churches",foot2:"Questions? Contact your Synergy camp coordinator.",yourCart:"Your cart",subtotal:"Subtotal",checkout:"Proceed to order",clear:"Empty cart",
+add:"Add to cart",view:"Choose options",size:"Size",color:"Colour",teamL:"Team",qty:"Quantity",inKit:"In camp kit",code:"Order code",empty:"Your cart is empty. Build a kit above or add items from the store.",
+added:"Added to cart",kitAdded:"Kit added to cart",remove:"Remove",noRes:"No supplies match your search.",each:"each",chooseSize:"Choose a size",
+all:"All supplies",campersC:"Campers",leadersC:"Station leaders",cheerC:"Cheer",merchC:"Pins & merch",
+coTitle:"Place your order",coLead:"This fills in the same details as the 2027 order form. Review the summary, then send it to your Synergy coordinator.",
+church:"Ordering church (Germany)",contact:"Contact",email:"Email",billing:"Billing address",partner:"US church partner",ship:"Shipping address",street:"Street address",city:"City, state, ZIP",
+campDate:"Date of camp",campCity:"Camp location",review:"Review order",back:"Back",copy:"Copy order",csv:"Download CSV",copied:"Order copied. Paste it into an email to your coordinator.",
+summary:"Order summary",total:"Invoice total",need:"Please fill in church, contact and email.",ordNo:"Order no.",
+youth:"Youth",adult:"Adult",one:"One size",auto:"auto"},
+de:{storeName:"Camp-Shop",storeSub:"Synergy Missions · Campmaterial 2027",search:"Material suchen",cart:"Warenkorb",kitTitle:"Stellen Sie Ihr Baseball-Camp-Paket zusammen",
+kitLead:"Geben Sie an, wie viele Kinder und Jugendliche Sie erwarten. Wir packen Trikots, Kappen, Cheer-Ausrüstung und Mitarbeiter-Shirts in passenden Größen – jede Position lässt sich im Warenkorb anpassen.",
+headcount:"Erwartete Teilnehmer",kids:"Kinder",kidsSub:"6–12 Jahre · Kindergrößen",teens:"Jugendliche",teensSub:"13–18 Jahre · Erwachsenengrößen",cheerPct:"Cheer-Teilnehmer",cheerSub:"% der Teilnehmer an der Cheer-Station",
+leaders:"Stationsleiter",leadSub:"US-Team + deutsche Helfer (leer = 1 pro 8)",team:"Trikot-Team",teamSub:"Replika-Trikots und Kappen",buffer:"10 % Extra-Trikots für Spontananmeldungen",merch:"Anstecker und Challenge Coins hinzufügen",
+yourKit:"Ihr Paket",campers:"Teilnehmer",items:"Artikel",perCamper:"pro Teilnehmer",addKit:"Paket in den Warenkorb",
+kitNote:"Die Größenverteilung ist eine Schätzung (Kinder: 20 % S, 35 % M, 30 % L, 15 % XL; Jugendliche: 30 % S, 40 % M, 20 % L, 10 % XL).",
+cats:"Kategorien",sFeat:"Empfohlen",sLo:"Preis: aufsteigend",sHi:"Preis: absteigend",sample:"Produktbilder sind Beispielillustrationen. Preise laut Bestellformular 2027, in US-Dollar.",
+foot:"Synergy Missions · Bibelbasierte Sportcamps mit deutschen Gemeinden",foot2:"Fragen? Wenden Sie sich an Ihre Synergy-Campkoordination.",yourCart:"Ihr Warenkorb",subtotal:"Zwischensumme",checkout:"Zur Bestellung",clear:"Warenkorb leeren",
+add:"In den Warenkorb",view:"Optionen wählen",size:"Größe",color:"Farbe",teamL:"Team",qty:"Menge",inKit:"Im Camp-Paket",code:"Bestellcode",empty:"Ihr Warenkorb ist leer. Stellen Sie oben ein Paket zusammen oder wählen Sie Artikel aus dem Shop.",
+added:"In den Warenkorb gelegt",kitAdded:"Paket in den Warenkorb gelegt",remove:"Entfernen",noRes:"Keine passenden Artikel gefunden.",each:"pro Stück",chooseSize:"Größe wählen",
+all:"Alle Artikel",campersC:"Teilnehmer",leadersC:"Stationsleiter",cheerC:"Cheer",merchC:"Anstecker & Merch",
+coTitle:"Bestellung aufgeben",coLead:"Hier werden dieselben Angaben wie im Bestellformular 2027 erfasst. Prüfen Sie die Zusammenfassung und senden Sie sie an Ihre Synergy-Koordination.",
+church:"Bestellende Gemeinde (Deutschland)",contact:"Ansprechpartner",email:"E-Mail",billing:"Rechnungsadresse",partner:"US-Partnergemeinde",ship:"Lieferadresse",street:"Straße und Hausnummer",city:"Stadt, Bundesstaat, PLZ",
+campDate:"Campdatum",campCity:"Camport",review:"Bestellung prüfen",back:"Zurück",copy:"Bestellung kopieren",csv:"CSV herunterladen",copied:"Bestellung kopiert. Fügen Sie sie in eine E-Mail an Ihre Koordination ein.",
+summary:"Bestellübersicht",total:"Rechnungsbetrag",need:"Bitte Gemeinde, Ansprechpartner und E-Mail ausfüllen.",ordNo:"Bestell-Nr.",
+youth:"Kinder",adult:"Erwachsene",one:"Einheitsgröße",auto:"auto"}};
+
+const JS=["YS","YM","YL","YXL","AS","AM","AL","AXL","A2XL","A3XL"],AS=["AS","AM","AL","AXL","A2XL","A3XL"];
+const TEAMS=[["Texas Rangers","#003278","#c0111f"],["Houston Astros","#002d62","#eb6e1f"],["Chicago Cubs","#0e3386","#cc3433"],["New York Yankees","#0c2340","#c4ced3"],
+["Los Angeles Dodgers","#005a9c","#ef3e42"],["St. Louis Cardinals","#c41e3a","#0c2340"],["Atlanta Braves","#13274f","#ce1141"],["Boston Red Sox","#bd3039","#0c2340"]];
+const CHEERC=[["Black","Schwarz","#1b1b1b"],["Red","Rot","#c8102e"],["Royal","Royalblau","#1f4fbf"],["Gold","Gold","#c99a2e"]];
+const P=[
+{id:"jersey",cat:"campers",price:21,code:"Y223 / N223",kit:1,sizes:JS,team:1,art:"jersey",n:{en:"Replica team jersey",de:"Replika-Teamtrikot"},d:{en:"Button-front baseball jersey for every camper. Youth (Y223) and adult (N223) sizes.",de:"Baseball-Trikot mit Knopfleiste für jeden Teilnehmer. Kinder- (Y223) und Erwachsenengrößen (N223)."}},
+{id:"cap",cat:"campers",price:13,code:"HAT",kit:1,sizes:["Youth","Adult"],team:1,art:"cap",n:{en:"Team baseball cap",de:"Team-Baseballkappe"},d:{en:"Matching team cap in youth or adult fit.",de:"Passende Teamkappe in Kinder- oder Erwachsenengröße."}},
+{id:"bbtee-b",cat:"leaders",price:15,code:"BB-SS-BLK",kit:1,sizes:AS,art:"tee",c:"#1b1b1b",n:{en:"Baseball leader tee, black",de:"Baseball-Leiter-Shirt, schwarz"},d:{en:"Short-sleeve station leader shirt.",de:"Kurzärmeliges Shirt für Stationsleiter."}},
+{id:"bbhood-b",cat:"leaders",price:18,code:"BB-HD-BLK",sizes:AS,art:"hoodie",c:"#1b1b1b",n:{en:"Baseball leader hoodie, black",de:"Baseball-Leiter-Hoodie, schwarz"},d:{en:"Long-sleeve hoodie for cool German mornings.",de:"Langarm-Hoodie für kühle Morgen."}},
+{id:"bbtee-w",cat:"leaders",price:15,code:"BB-SS-WHT",sizes:AS,art:"tee",c:"#f4f4f2",n:{en:"Baseball leader tee, white",de:"Baseball-Leiter-Shirt, weiß"},d:{en:"Short-sleeve station leader shirt.",de:"Kurzärmeliges Shirt für Stationsleiter."}},
+{id:"bbhood-w",cat:"leaders",price:18,code:"BB-HD-WHT",sizes:AS,art:"hoodie",c:"#f4f4f2",n:{en:"Baseball leader hoodie, white",de:"Baseball-Leiter-Hoodie, weiß"},d:{en:"Long-sleeve hoodie for station leaders.",de:"Langarm-Hoodie für Stationsleiter."}},
+{id:"nikehat-b",cat:"leaders",price:25,code:"RC1003-010",kit:1,art:"cap",c:"#1b1b1b",c2:"#1b1b1b",n:{en:"Nike leader cap, black",de:"Nike-Leiterkappe, schwarz"},d:{en:"Nike cap for baseball station leaders. One size.",de:"Nike-Kappe für Baseball-Stationsleiter. Einheitsgröße."}},
+{id:"nikehat-w",cat:"leaders",price:25,code:"RC1003-100",art:"cap",c:"#f4f4f2",c2:"#f4f4f2",n:{en:"Nike leader cap, white",de:"Nike-Leiterkappe, weiß"},d:{en:"Nike cap for baseball station leaders. One size.",de:"Nike-Kappe für Baseball-Stationsleiter. Einheitsgröße."}},
+{id:"chhood-g",cat:"cheer",price:18,code:"CH-HD-GRY",kit:1,sizes:AS,art:"hoodie",c:"#9a9a98",n:{en:"Cheer leader hoodie, gray",de:"Cheer-Leiter-Hoodie, grau"},d:{en:"Long-sleeve hoodie for cheer station leaders.",de:"Langarm-Hoodie für Cheer-Stationsleiter."}},
+{id:"chhood-b",cat:"cheer",price:18,code:"CH-HD-BLK",sizes:AS,art:"hoodie",c:"#1b1b1b",n:{en:"Cheer leader hoodie, black",de:"Cheer-Leiter-Hoodie, schwarz"},d:{en:"Long-sleeve hoodie for cheer station leaders.",de:"Langarm-Hoodie für Cheer-Stationsleiter."}},
+{id:"visor",cat:"cheer",price:25,code:"DC4217-010",kit:1,art:"visor",c:"#1b1b1b",n:{en:"Nike cheer visor, black",de:"Nike-Cheer-Visor, schwarz"},d:{en:"Visor for cheer station leaders. One size.",de:"Visor für Cheer-Stationsleiter. Einheitsgröße."}},
+{id:"skirt",cat:"cheer",price:31,code:"PS004",kit:1,sizes:["CXS","CS","CM","CL","AS","AM","AL","AXL","1X","2X","3X"],colors:1,art:"skirt",n:{en:"Cheer skirt",de:"Cheer-Rock"},d:{en:"Pleated cheer skirt in child (C) and adult sizes.",de:"Plissierter Cheer-Rock in Kinder- (C) und Erwachsenengrößen."}},
+{id:"pom",cat:"cheer",price:11,code:"PI4418",kit:1,colors:1,art:"pom",n:{en:"Pom-pom (single)",de:"Pompon (einzeln)"},d:{en:"Sold as singles: order two per cheer camper.",de:"Einzeln verkauft: zwei pro Cheer-Teilnehmer bestellen."}},
+{id:"pin-bb",cat:"merch",price:1.5,code:"PIN-BB",kit:1,art:"pin",c:"#b53a2a",n:{en:"Baseball pin, Germany–USA",de:"Baseball-Anstecker, Deutschland–USA"},d:{en:"Collectible enamel pin for every baseball camper.",de:"Sammel-Anstecker für jeden Baseball-Teilnehmer."}},
+{id:"pin-ch",cat:"merch",price:1.5,code:"PIN-CH",kit:1,art:"pin",c:"#1f4fbf",n:{en:"Cheer pin, Germany–USA",de:"Cheer-Anstecker, Deutschland–USA"},d:{en:"Collectible enamel pin for every cheer camper.",de:"Sammel-Anstecker für jeden Cheer-Teilnehmer."}},
+{id:"coin",cat:"merch",price:4,code:"COIN",kit:1,art:"coin",n:{en:"Synergy challenge coin",de:"Synergy Challenge Coin"},d:{en:"A keepsake for leaders and German church partners.",de:"Ein Andenken für Leiter und deutsche Partnergemeinden."}},
+{id:"cup",cat:"merch",price:11,code:"SILIPINT",art:"cup",n:{en:"Silipint cup with lid and straw",de:"Silipint-Becher mit Deckel und Strohhalm"},d:{en:"Unbreakable silicone cup with Synergy logo.",de:"Unzerbrechlicher Silikonbecher mit Synergy-Logo."}}];
+const CATS=["all","campers","leaders","cheer","merch"],CK={all:"all",campers:"campersC",leaders:"leadersC",cheer:"cheerC",merch:"merchC"};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const st={get(k,d){try{const v=localStorage.getItem("ssc_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("ssc_"+k,JSON.stringify(v))}catch(e){}}};
+let lang=st.get("lang","en"),cart=st.get("cart",[]),cat="all",q="",sort="feat";
+const t=k=>T[lang][k]??T.en[k]??k;
+const money=v=>new Intl.NumberFormat(lang==="de"?"de-DE":"en-US",{style:"currency",currency:"USD"}).format(v);
+const byId=id=>P.find(p=>p.id===id);
+const szLabel=s=>s==="Youth"?t("youth"):s==="Adult"?t("adult"):s;
+
+/* sample product photos: drawn illustrations */
+function art(p,o={}){
+  const tm=TEAMS.find(x=>x[0]===o.team)||TEAMS[0];
+  const cc=(CHEERC.find(x=>x[0]===o.color)||CHEERC[0])[2];
+  const c=p.c||(p.team?tm[1]:cc),c2=p.c2||(p.team?tm[2]:"#fff"),light=/f4f4f2/.test(c),ln=light?"#c9c6bf":"rgba(255,255,255,.35)";
+  const g=`<defs><radialGradient id="bg${p.id}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="sh${p.id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs><rect width="200" height="160" fill="url(#bg${p.id})"/><ellipse cx="100" cy="142" rx="62" ry="7" fill="#000" opacity=".13"/>`;
+  const S=`fill="url(#sh${p.id})"`;
+  const body={
+  jersey:`<path d="M70 28l-34 16 10 30 14-6v70h80V68l14 6 10-30-34-16c-4 10-16 16-30 16S74 38 70 28z" fill="${c}"/><path d="M70 28l-34 16 10 30 14-6v70h80V68l14 6 10-30-34-16c-4 10-16 16-30 16S74 38 70 28z" ${S}/><path d="M100 44v94" stroke="${c2}" stroke-width="2"/><g fill="${c2}">${[58,74,90,106,122].map(y=>`<circle cx="104" cy="${y}" r="2"/>`).join("")}</g><path d="M70 28c4 10 16 16 30 16s26-6 30-16" fill="none" stroke="${c2}" stroke-width="4"/><text x="125" y="86" font-family="Oswald,sans-serif" font-size="24" font-weight="700" fill="${c2}" text-anchor="middle">27</text>`,
+  cap:`<path d="M48 104c0-38 22-62 52-62s52 24 52 62z" fill="${c}"/><path d="M48 104c0-38 22-62 52-62s52 24 52 62z" ${S}/><path d="M100 42v62M74 50c-6 16-8 34-8 54M126 50c6 16 8 34 8 54" stroke="${ln}" stroke-width="1.5" fill="none"/><path d="M40 104h120c10 0 14 14 0 18-30 8-90 8-120 0-14-4-10-18 0-18z" fill="${p.c2||c2}"/><circle cx="100" cy="42" r="4" fill="${c2}"/><text x="100" y="88" font-family="Oswald,sans-serif" font-size="22" font-weight="700" fill="${p.team?c2:light?"#141414":"#c4a067"}" text-anchor="middle">${p.team?"T":"S"}</text>`,
+  tee:`<path d="M72 30l-36 18 12 26 16-8v68h72V66l16 8 12-26-36-18c-4 9-14 14-28 14s-24-5-28-14z" fill="${c}"/><path d="M72 30l-36 18 12 26 16-8v68h72V66l16 8 12-26-36-18c-4 9-14 14-28 14s-24-5-28-14z" ${S}/><text x="100" y="92" font-family="Oswald,sans-serif" font-size="15" font-weight="700" fill="${light?"#141414":"#c4a067"}" text-anchor="middle">SYNERGY</text><text x="100" y="106" font-family="Oswald,sans-serif" font-size="9" fill="${light?"#555":"#ddd"}" text-anchor="middle">STATION LEADER</text>`,
+  hoodie:`<path d="M74 34c0-14 52-14 52 0l34 16 6 82h-20l-4-62v66H58V70l-4 62H34l6-82z" fill="${c}"/><path d="M74 34c0-14 52-14 52 0l34 16 6 82h-20l-4-62v66H58V70l-4 62H34l6-82z" ${S}/><path d="M76 36c4 18 44 18 48 0" fill="none" stroke="${ln}" stroke-width="3"/><path d="M94 52v16M106 52v16" stroke="${ln}" stroke-width="2"/><rect x="78" y="104" width="44" height="18" rx="4" fill="none" stroke="${ln}" stroke-width="2"/><text x="100" y="94" font-family="Oswald,sans-serif" font-size="13" font-weight="700" fill="${light?"#141414":"#c4a067"}" text-anchor="middle">SYNERGY</text>`,
+  visor:`<path d="M44 98c0-30 26-44 56-44s56 14 56 44" fill="none" stroke="${c}" stroke-width="16"/><path d="M36 100h128c12 0 14 16 0 20-34 9-94 9-128 0-14-4-12-20 0-20z" fill="${c}"/><path d="M36 100h128c12 0 14 16 0 20-34 9-94 9-128 0-14-4-12-20 0-20z" ${S}/><path d="M86 82c10 4 22 2 32-8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  skirt:`<rect x="62" y="38" width="76" height="14" rx="3" fill="${c}"/><path d="M62 52h76l22 80H40z" fill="${c}"/><path d="M62 52h76l22 80H40z" ${S}/><g stroke="#000" stroke-opacity=".25" stroke-width="2">${[0,1,2,3,4,5,6].map(i=>`<path d="M${72+i*9} 52L${50+i*16.6} 132"/>`).join("")}</g><path d="M40 126h120" stroke="#fff" stroke-width="4"/>`,
+  pom:`<g>${Array.from({length:44},(_,i)=>{const a=i*2.4,r=18+(i%5)*9;return `<path d="M100 82L${(100+Math.cos(a)*r*1.6).toFixed(1)} ${(82+Math.sin(a)*r*1.3).toFixed(1)}" stroke="${i%3?cc:"#fff"}" stroke-width="5" stroke-linecap="round"/>`}).join("")}</g><rect x="94" y="80" width="12" height="54" rx="5" fill="#222"/>`,
+  pin:`<path d="M100 30l46 20v36c0 26-20 42-46 52-26-10-46-26-46-52V50z" fill="#c4a067"/><path d="M100 38l38 16v32c0 21-16 34-38 43-22-9-38-22-38-43V54z" fill="${c}"/><rect x="72" y="62" width="28" height="7" fill="#111"/><rect x="72" y="69" width="28" height="7" fill="#dd0000"/><rect x="72" y="76" width="28" height="7" fill="#ffce00"/><g><rect x="100" y="62" width="28" height="21" fill="#fff"/>${[0,1,2].map(i=>`<rect x="100" y="${64+i*7}" width="28" height="3" fill="#b22234"/>`).join("")}<rect x="100" y="62" width="11" height="10" fill="#3c3b6e"/></g><text x="100" y="108" font-family="Oswald,sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2027</text>`,
+  coin:`<circle cx="100" cy="82" r="54" fill="#a8834a"/><circle cx="100" cy="82" r="48" fill="#d4b47c"/><circle cx="100" cy="82" r="40" fill="none" stroke="#a8834a" stroke-width="2" stroke-dasharray="3 4"/><text x="100" y="100" font-family="Oswald,sans-serif" font-size="50" font-weight="700" fill="#141414" text-anchor="middle">S</text><path d="M56 60a54 54 0 0 1 60-32" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none"/>`,
+  cup:`<path d="M66 50h68l-8 84H74z" fill="#1b1b1b"/><path d="M66 50h68l-8 84H74z" ${S}/><rect x="60" y="40" width="80" height="12" rx="5" fill="#333"/><path d="M110 40l12-28" stroke="#c4a067" stroke-width="5" stroke-linecap="round"/><text x="100" y="98" font-family="Oswald,sans-serif" font-size="26" font-weight="700" fill="#c4a067" text-anchor="middle">S</text>`}[p.art];
+  if(o.bare)return g.replace(/<rect width="200"[^>]*\/><ellipse[^>]*\/>/,"")+body;
+  return `<svg viewBox="0 0 200 160" role="img" aria-label="${esc(p.n[lang])}">${g}${body}</svg>`;
+}
+/* kit graphic: cap, jersey, baseball and pin, recoloured by team */
+let lastTeam=null;
+function renderKitArt(team){
+  const el=$("#kArt"),o={team,bare:1},at=(id,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w*.8}" viewBox="0 0 200 160" overflow="visible">${art(byId(id),o)}</svg>`;
+  const ball=`<g transform="translate(262 128)"><ellipse cx="0" cy="30" rx="26" ry="5" fill="#000" opacity=".35"/><circle r="26" fill="#f4f1ea"/><circle r="26" fill="url(#shjersey)"/><path d="M-15-21c9 12 9 30 0 42M15-21c-9 12-9 30 0 42" fill="none" stroke="#c8102e" stroke-width="2" stroke-dasharray="3 3"/></g>`;
+  el.innerHTML=`<svg viewBox="0 0 340 170"><ellipse cx="170" cy="160" rx="150" ry="9" fill="#000" opacity=".35"/>${at("cap",-6,62,150)}${at("jersey",86,-4,200)}${ball}${at("pin-bb",250,10,90)}</svg>`;
+  if(lastTeam!==null&&lastTeam!==team){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+  lastTeam=team;
+}
+
+/* ---------- i18n ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
+  $("#kLead").placeholder=t("auto");
+  renderAll();
+}
+
+/* ---------- store ---------- */
+function renderCats(){
+  $("#cats").innerHTML=CATS.map(c=>`<button data-cat="${c}" aria-pressed="${c===cat}">${t(CK[c])}</button>`).join("");
+  $("#catTitle").textContent=t(CK[cat]);
+}
+function renderGrid(){
+  const qq=q.trim().toLowerCase();
+  let list=P.filter(p=>(cat==="all"||p.cat===cat)&&(!qq||(p.n.en+" "+p.n.de+" "+p.d[lang]+" "+p.code).toLowerCase().includes(qq)));
+  if(sort==="lo")list=[...list].sort((a,b)=>a.price-b.price);if(sort==="hi")list=[...list].sort((a,b)=>b.price-a.price);
+  $("#grid").innerHTML=list.length?list.map(p=>`<article class="pc"><button class="ph" data-open="${p.id}" aria-label="${esc(p.n[lang])}">${art(p)}</button>
+   <div class="pb">${p.kit?`<span class="kittag">${t("inKit")}</span>`:""}<h3>${esc(p.n[lang])}</h3><span class="tag">${t("code")}: ${esc(p.code)}</span>
+   <span class="price">${money(p.price)}</span><button class="btn" data-${p.sizes||p.team||p.colors?"open":"quick"}="${p.id}">${p.sizes||p.team||p.colors?t("view"):t("add")}</button></div></article>`).join("")
+   :`<div class="empty">${t("noRes")}</div>`;
+}
+
+/* ---------- product dialog ---------- */
+function openProduct(id){
+  const p=byId(id),o={size:null,team:p.team?TEAMS[0][0]:null,color:p.colors?CHEERC[0][0]:null,qty:1},d=$("#pd");
+  const draw=()=>{
+    d.innerHTML=`<div class="dlg"><div class="ph">${art(p,o)}</div><div class="in">
+     <div style="display:flex;justify-content:space-between;gap:8px"><h2>${esc(p.n[lang])}</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+     <span class="price">${money(p.price)} <span class="tag">${t("each")}</span></span><p style="margin:0">${esc(p.d[lang])}</p><span class="tag">${t("code")}: ${esc(p.code)}</span>
+     ${p.team?`<span class="lbl">${t("teamL")}</span><div class="opts">${TEAMS.map(x=>`<button data-o="team" data-v="${esc(x[0])}" aria-pressed="${o.team===x[0]}">${esc(x[0])}</button>`).join("")}</div>`:""}
+     ${p.colors?`<span class="lbl">${t("color")}</span><div class="opts">${CHEERC.map(x=>`<button data-o="color" data-v="${x[0]}" aria-pressed="${o.color===x[0]}">${lang==="de"?x[1]:x[0]}</button>`).join("")}</div>`:""}
+     ${p.sizes?`<span class="lbl">${t("size")}</span><div class="opts">${p.sizes.map(s=>`<button data-o="size" data-v="${s}" aria-pressed="${o.size===s}">${szLabel(s)}</button>`).join("")}</div>`:""}
+     <span class="lbl">${t("qty")}</span><div class="qty"><button data-q="-1">−</button><input id="pq" type="number" min="1" value="${o.qty}"><button data-q="1">+</button></div>
+     <button class="btn red" id="pAdd">${p.sizes&&!o.size?t("chooseSize"):t("add")} · ${money(p.price*o.qty)}</button></div></div>`;
+  };
+  d.onclick=e=>{
+    const b=e.target.closest("button");if(e.target===d||b?.dataset.close!==undefined&&b){d.close();return}
+    if(!b)return;
+    if(b.dataset.o){o[b.dataset.o]=b.dataset.v;draw()}
+    else if(b.dataset.q){o.qty=Math.max(1,o.qty+ +b.dataset.q);draw()}
+    else if(b.id==="pAdd"){if(p.sizes&&!o.size)return;addLine(p.id,{size:o.size,team:o.team,color:o.color},o.qty);d.close();toast(t("added"))}
+  };
+  d.oninput=e=>{if(e.target.id==="pq"){o.qty=Math.max(1,parseInt(e.target.value)||1);d.querySelector("#pAdd").textContent=(p.sizes&&!o.size?t("chooseSize"):t("add"))+" · "+money(p.price*o.qty)}};
+  draw();d.showModal();
+}
+
+/* ---------- cart ---------- */
+const keyOf=(id,o)=>[id,o.size||"",o.team||"",o.color||""].join("|");
+function addLine(id,o,qty){
+  if(qty<=0)return;const k=keyOf(id,o),l=cart.find(x=>x.k===k);
+  l?l.qty+=qty:cart.push({k,id,o,qty});save();
+}
+function save(){st.set("cart",cart);renderCart()}
+const optText=o=>[o.team,o.color&&(lang==="de"?(CHEERC.find(c=>c[0]===o.color)||[])[1]:o.color),o.size&&szLabel(o.size)].filter(Boolean).map(esc).join(" · ");
+const subtotal=()=>cart.reduce((s,l)=>s+byId(l.id).price*l.qty,0);
+function renderCart(){
+  $("#cartCount").textContent=cart.reduce((s,l)=>s+l.qty,0);
+  $("#sub").textContent=money(subtotal());
+  $("#lines").innerHTML=cart.length?cart.map((l,i)=>{const p=byId(l.id);return `<div class="ln"><div class="th">${art(p,l.o)}</div><div><b>${esc(p.n[lang])}</b><span class="tag">${optText(l.o)}</span>
+   <div class="qty"><button data-dq="${i}" data-d="-1" aria-label="−">−</button><input data-qi="${i}" type="number" min="0" value="${l.qty}" aria-label="${t("qty")}"><button data-dq="${i}" data-d="1" aria-label="+">+</button></div></div>
+   <div class="lp">${money(p.price*l.qty)}<button class="rm" data-rm="${i}">${t("remove")}</button></div></div>`}).join(""):`<p class="empty" style="margin-top:18px">${t("empty")}</p>`;
+  $("#toCheckout").disabled=!cart.length;
+}
+const openCart=()=>{$("#drawer").classList.add("on");$("#scrim").classList.add("on")};
+const closeCart=()=>{$("#drawer").classList.remove("on");$("#scrim").classList.remove("on")};
+
+/* ---------- kit builder ---------- */
+function split(n,w,labels){ // largest remainder
+  const raw=w.map(x=>x*n),fl=raw.map(Math.floor);let left=n-fl.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){fl[i]++;left--}});
+  return labels.map((l,i)=>[l,fl[i]]).filter(x=>x[1]>0);
+}
+const KIDW=[.2,.35,.3,.15],TEENW=[.3,.4,.2,.1];
+function buildKit(){
+  const n=id=>Math.max(0,parseInt($(id).value)||0);
+  const kids=n("#kKids"),teens=n("#kTeens"),pct=Math.min(100,n("#kCheer"))/100,campers=kids+teens;
+  const leaders=$("#kLead").value===""?Math.ceil(campers/8):n("#kLead");
+  const team=$("#kTeam").value,buf=$("#kBuf").checked?1.1:1,merch=$("#kMerch").checked;
+  const L=[];const add=(id,o,q)=>{if(q>0)L.push({id,o,qty:q})};
+  // jerseys for all campers (with buffer)
+  split(Math.ceil(kids*buf),KIDW,["YS","YM","YL","YXL"]).forEach(([s,q])=>add("jersey",{size:s,team},q));
+  split(Math.ceil(teens*buf),TEENW,["AS","AM","AL","AXL"]).forEach(([s,q])=>add("jersey",{size:s,team},q));
+  // caps for baseball campers
+  const kC=Math.round(kids*pct),tC=Math.round(teens*pct);
+  add("cap",{size:"Youth",team},kids-kC);add("cap",{size:"Adult",team},teens-tC);
+  // cheer: skirt + 2 pom-poms
+  split(kC,[.3,.4,.3],["CS","CM","CL"]).forEach(([s,q])=>add("skirt",{size:s,color:"Black"},q));
+  split(tC,[.35,.45,.2],["AS","AM","AL"]).forEach(([s,q])=>add("skirt",{size:s,color:"Black"},q));
+  add("pom",{color:"Black"},(kC+tC)*2);
+  // leaders split by cheer share
+  const lC=pct>0&&leaders>0?Math.max(1,Math.round(leaders*pct)):0,lB=leaders-lC;
+  split(lB,[.15,.35,.3,.15,.05],["AS","AM","AL","AXL","A2XL"]).forEach(([s,q])=>add("bbtee-b",{size:s},q));
+  add("nikehat-b",{},lB);
+  split(lC,[.3,.4,.2,.1],["AS","AM","AL","AXL"]).forEach(([s,q])=>add("chhood-g",{size:s},q));
+  add("visor",{},lC);
+  if(merch){add("pin-bb",{},campers-kC-tC);add("pin-ch",{},kC+tC);add("coin",{},leaders)}
+  return {L,campers};
+}
+function renderKit(){
+  const {L,campers}=buildKit(),tot=L.reduce((s,l)=>s+byId(l.id).price*l.qty,0);
+  $("#kCampers").textContent=campers;$("#kItems").textContent=L.reduce((s,l)=>s+l.qty,0);
+  $("#kPer").textContent=campers?money(tot/campers):money(0);$("#kTotal").textContent=money(tot);
+  renderKitArt($("#kTeam").value);
+  $("#kList").innerHTML=L.map(l=>{const p=byId(l.id);return `<li><span class="q">${l.qty}×</span><span>${esc(p.n[lang])}<br><span class="sz">${optText(l.o)}</span></span><span class="p">${money(p.price*l.qty)}</span></li>`}).join("");
+  $("#addKit").disabled=!L.length;
+  st.set("kit",{k:$("#kKids").value,t:$("#kTeens").value,c:$("#kCheer").value,l:$("#kLead").value,tm:$("#kTeam").value,b:$("#kBuf").checked,m:$("#kMerch").checked});
+}
+
+/* ---------- checkout ---------- */
+let info=st.get("info",{});
+const FIELDS=[["church",["church","contact","email","billing"]],["partner",["pName","pContact","pEmail"]],["ship",["street","city"]],["campDate",["date","camp"]]];
+const FL={church:"church",contact:"contact",email:"email",billing:"billing",pName:"partner",pContact:"contact",pEmail:"email",street:"street",city:"city",date:"campDate",camp:"campCity"};
+function checkout(){
+  closeCart();const d=$("#co");
+  d.innerHTML=`<form class="ck" id="ckf" novalidate><div style="display:flex;justify-content:space-between"><h2 style="font-size:30px">${t("coTitle")}</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
+   <p style="margin:0">${t("coLead")}</p>
+   ${FIELDS.map(([lg,fs])=>`<fieldset><legend>${t(lg==="campDate"?"campCity":lg)}</legend>${fs.map(f=>`<label class="${f==="billing"||f==="street"?"w":""}">${t(FL[f])}<input name="${f}" type="${/mail/i.test(f)?"email":f==="date"?"date":"text"}" value="${esc(info[f]||"")}"></label>`).join("")}</fieldset>`).join("")}
+   <p id="ckErr" style="color:var(--clay);margin:0;font-weight:700"></p>
+   <div class="acts"><button class="btn red" type="submit">${t("review")} · ${money(subtotal())}</button></div></form>`;
+  d.onclick=e=>{if(e.target===d||e.target.closest("[data-close]"))d.close()};
+  d.querySelector("#ckf").onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);info=Object.fromEntries(fd.entries());st.set("info",info);
+    if(!info.church||!info.contact||!info.email){$("#ckErr").textContent=t("need");return}review()};
+  if(!d.open)d.showModal();
+}
+function orderText(no){
+  const lines=cart.map(l=>{const p=byId(l.id),o=[l.o.team,l.o.color,l.o.size].filter(Boolean).join(" / ");return `${String(l.qty).padStart(4)} × ${p.n[lang]}${o?" ("+o+")":""}  [${p.code}]  ${money(p.price*l.qty)}`});
+  return [`2027 SYNERGY SPORTS CAMP ORDER — ${t("ordNo")} ${no}`,"",
+   `${t("church")}: ${info.church}`,`${t("contact")}: ${info.contact}`,`${t("email")}: ${info.email}`,`${t("billing")}: ${info.billing||""}`,"",
+   `${t("partner")}: ${info.pName||""}`,`${t("contact")}: ${info.pContact||""}`,`${t("email")}: ${info.pEmail||""}`,"",
+   `${t("ship")}: ${info.street||""}, ${info.city||""}`,`${t("campDate")}: ${info.date||""}   ${t("campCity")}: ${info.camp||""}`,"",
+   t("summary")+":",...lines,"",`${t("total")}: ${money(subtotal())}`].join("\n");
+}
+function review(){
+  const d=$("#co"),no="SSC27-"+Math.random().toString(36).slice(2,7).toUpperCase(),txt=orderText(no),framed=window.top!==window;
+  d.innerHTML=`<div class="ck"><div style="display:flex;justify-content:space-between"><h2 style="font-size:30px">${t("summary")}</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+   <pre id="otxt"></pre><div class="acts"><button class="btn red" id="cp">${t("copy")}</button>${framed?"":`<button class="btn" id="dl">${t("csv")}</button>`}<button class="btn alt" id="bk">${t("back")}</button></div>
+   <p class="tag" style="margin:0">${t("foot2")}</p></div>`;
+  d.querySelector("#otxt").textContent=txt;
+  d.querySelector("#bk").onclick=checkout;
+  d.querySelector("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast(t("copied"))}catch(e){const r=document.createRange();r.selectNodeContents(d.querySelector("#otxt"));getSelection().removeAllRanges();getSelection().addRange(r)}};
+  const dl=d.querySelector("#dl");if(dl)dl.onclick=()=>{
+    const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+    const rows=[["Order","Church","Contact","Email","Item","Order code","Team","Colour","Size","Qty","Unit","Line total"],...cart.map(l=>{const p=byId(l.id);return [no,info.church,info.contact,info.email,p.n.en,p.code,l.o.team,l.o.color,l.o.size,l.qty,p.price,p.price*l.qty]})];
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));a.download=`${no}.csv`;a.click()};
+}
+
+/* ---------- misc ---------- */
+let tt;function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2200)}
+function renderAll(){renderCats();renderGrid();renderCart();renderKit()}
+
+/* ---------- events ---------- */
+$("#kTeam").innerHTML=TEAMS.map(x=>`<option>${esc(x[0])}</option>`).join("");
+const ks=st.get("kit",null);if(ks){$("#kKids").value=ks.k;$("#kTeens").value=ks.t;$("#kCheer").value=ks.c;$("#kLead").value=ks.l;$("#kTeam").value=ks.tm||TEAMS[0][0];$("#kBuf").checked=ks.b;$("#kMerch").checked=ks.m}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;st.set("lang",lang);applyLang()});
+document.querySelector(".kit").addEventListener("input",renderKit);
+$("#addKit").onclick=()=>{buildKit().L.forEach(l=>addLine(l.id,l.o,l.qty));toast(t("kitAdded"));openCart()};
+$("#cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(b){cat=b.dataset.cat;renderCats();renderGrid()}};
+$("#q").oninput=e=>{q=e.target.value;renderGrid()};
+$("#sort").onchange=e=>{sort=e.target.value;renderGrid()};
+$("#grid").onclick=e=>{const b=e.target.closest("[data-open],[data-quick]");if(!b)return;
+  if(b.dataset.open)openProduct(b.dataset.open);else{addLine(b.dataset.quick,{},1);toast(t("added"))}};
+$("#openCart").onclick=openCart;$("#closeCart").onclick=closeCart;$("#scrim").onclick=closeCart;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
+$("#lines").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.rm){cart.splice(+b.dataset.rm,1);save()}
+  else if(b.dataset.dq){const l=cart[+b.dataset.dq];l.qty+= +b.dataset.d;if(l.qty<=0)cart.splice(+b.dataset.dq,1);save()}};
+$("#lines").onchange=e=>{const i=e.target.dataset.qi;if(i===undefined)return;const v=Math.max(0,parseInt(e.target.value)||0);if(v)cart[+i].qty=v;else cart.splice(+i,1);save()};
+$("#clearCart").onclick=()=>{cart=[];save()};
+$("#toCheckout").onclick=checkout;
+applyLang();
+}
+</script>
+</body>
+</html>
